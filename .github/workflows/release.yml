@@ -159,12 +159,35 @@ jobs:
           export ANDROID_HOME="$ANDROID_SDK_ROOT"
           export ANDROID_NDK_HOME="$ANDROID_HOME/ndk/26.3.11579264"
           fyne package -os android -appID com.example.portscan -icon Icon.png -name PortScan
-      - name: Collect
+      - name: Align & re-sign APK (v1 + v2 + v3)
         run: |
-          mkdir -p dist
+          set -e
+          SDK="${ANDROID_SDK_ROOT:-${ANDROID_HOME:-}}"
+          BT="$(ls -d "$SDK"/build-tools/* 2>/dev/null | sort -V | tail -n 1)"
+          if [ -z "$BT" ] || [ ! -x "$BT/apksigner" ]; then echo "未找到 Android build-tools / apksigner"; ls "$SDK"; exit 1; fi
+
           APK="$(ls -1 *.apk 2>/dev/null | head -n 1)"
           if [ -z "$APK" ]; then echo "未找到 APK"; ls -la; exit 1; fi
-          cp "$APK" dist/PortScan-Android.apk
+          echo "源 APK: $APK"
+
+          # 去掉 Fyne/gomobile 自带的 v1 签名，避免重复签名
+          zip -d "$APK" 'META-INF/*' >/dev/null 2>&1 || true
+
+          mkdir -p dist
+          # 1) zipalign：4 字节对齐（native lib 用 -p 页对齐）
+          "$BT/zipalign" -p -f 4 "$APK" dist/PortScan-Android.apk
+          # 2) apksigner 重签：v1(JAR) + v2(APK Sig Scheme v2) + v3，使用仓库内的固定 debug keystore
+          "$BT/apksigner" sign --ks portscan-debug.keystore --ks-key-alias androiddebugkey \
+            --ks-pass pass:android --key-pass pass:android \
+            --v1-signing-enabled true --v2-signing-enabled true --v3-signing-enabled true \
+            dist/PortScan-Android.apk
+
+          echo "=== apksigner verify ==="
+          "$BT/apksigner" verify --verbose dist/PortScan-Android.apk
+          echo "=== zipalign check ==="
+          "$BT/zipalign" -c -p 4 dist/PortScan-Android.apk
+          echo "=== aapt badging ==="
+          "$BT/aapt" dump badging dist/PortScan-Android.apk | head -3
           ls -lh dist/
       - uses: actions/upload-artifact@v4
         with:

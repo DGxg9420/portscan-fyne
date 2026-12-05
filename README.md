@@ -31,7 +31,10 @@ go install golang.org/x/mobile/cmd/gomobile@v0.0.0-20231127183840-76ac6878050a
 gomobile init
 ```
 
-CI 产出的 APK 为 debug 签名，可直接安装；上架应用商店需自行签名。
+CI 产出的 APK 经过 `zipalign` 对齐，并用仓库内固定的 debug keystore `portscan-debug.keystore`（alias `androiddebugkey`，密码 `android`，仅限本地/测试签名）重签，包含 **v1 + v2 + v3** 三种签名；可直接安装，但上架应用商店需用你自己的发布 keystore 重新签名。
+
+- 请安装 `.apk` 文件本身（Release 里的 `PortScan-Android.apk`，或 Actions Artifacts 压缩包里解压出的 `PortScan-Android.apk`），**不要直接安装 `.zip` 压缩包**，否则会报“解析软件包时出现问题”。
+- 若设备上已安装过旧版本且签名密钥不同（例如此前装的 Fyne 默认 `CN=gomobile` 版本），请先卸载旧版再装，否则 Android 会报 `INSTALL_FAILED_UPDATE_INCOMPATIBLE`。
 
 ## 自动发布
 
