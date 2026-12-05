@@ -162,6 +162,10 @@ func dialTCP(ctx context.Context, host string, port int, timeout time.Duration) 
 	if err != nil {
 		return classifyNetErr(err)
 	}
+	if conn == nil {
+		// 防御：理论上 Go 保证 err==nil 时 conn 非空，但绝不能把无连接判为开放
+		return StatusError, "连接异常(未建立连接)"
+	}
 	conn.Close()
 	return StatusOpen, "TCP 握手成功"
 }
