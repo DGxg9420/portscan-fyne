@@ -16,7 +16,10 @@ permissions:
 
 env:
   GO_VERSION: '1.22'
-  FYNE_VERSION: 'v2.5.3'
+  # fyne.Do / fyne.DoAndWait 自 v2.6.0 起提供，CLI 必须与库版本一致
+  FYNE_VERSION: 'v2.6.3'
+  # x/mobile@latest 已要求 Go 1.26，固定到兼容 Go 1.22 的版本
+  GOMOBILE_VERSION: 'v0.0.0-20231127183840-76ac6878050a'
 
 jobs:
   # Fyne 依赖 CGO(OpenGL/GLFW)，无法可靠交叉编译，因此每个平台都在原生 runner 上构建
@@ -125,6 +128,10 @@ jobs:
           distribution: temurin
           java-version: '17'
       - uses: android-actions/setup-android@v3
+        with:
+          # 默认值 'tools platform-tools' 中的 tools 包已被 Google 移除，
+          # sdkmanager 会报 "Failed to find package 'tools'" 而失败
+          packages: platform-tools
       - name: Accept licenses & install SDK/NDK
         run: |
           yes | sdkmanager --licenses > /dev/null || true
@@ -136,7 +143,7 @@ jobs:
       - name: Install fyne CLI + gomobile
         run: |
           go install fyne.io/fyne/v2/cmd/fyne@${{ env.FYNE_VERSION }}
-          go install golang.org/x/mobile/cmd/gomobile@latest
+          go install golang.org/x/mobile/cmd/gomobile@${{ env.GOMOBILE_VERSION }}
           echo "$(go env GOPATH)/bin" >> $GITHUB_PATH
       - name: Resolve modules
         run: go mod tidy

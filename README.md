@@ -14,7 +14,7 @@ Windows / Linux 需要 OpenGL、X11 相关系统库（Linux: `libgl1-mesa-dev xo
 ## 本地打包
 
 ```bash
-go install fyne.io/fyne/v2/cmd/fyne@v2.5.3
+go install fyne.io/fyne/v2/cmd/fyne@v2.6.3
 
 fyne package -os windows -icon Icon.png -name PortScan   # Windows -> PortScan.exe
 fyne package -os darwin  -icon Icon.png -name PortScan   # macOS   -> PortScan.app
@@ -27,7 +27,7 @@ Android 打包前置（一次性）：
 ```bash
 export ANDROID_HOME=/path/to/Android/Sdk
 export ANDROID_NDK_HOME=$ANDROID_HOME/ndk/26.3.11579264
-go install golang.org/x/mobile/cmd/gomobile@latest
+go install golang.org/x/mobile/cmd/gomobile@v0.0.0-20231127183840-76ac6878050a
 gomobile init
 ```
 
