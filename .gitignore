@@ -1,0 +1,21 @@
+# 构建产物
+/dist/
+*.exe
+*.app
+*.apk
+*.aab
+*.tar.xz
+*.zip
+*.syso
+PortScan
+PortScan.app/
+
+# Fyne 打包 / 交叉编译中间产物
+fyne-cross/
+*.test
+
+# 系统与编辑器
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
